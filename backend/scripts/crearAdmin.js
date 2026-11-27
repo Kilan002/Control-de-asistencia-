@@ -1,13 +1,14 @@
-  // Uso (una sola vez, para crear tu primer administrador):
-//   node scripts/crearAdmin.js al252561 "Luis Pérez" contraseñaTemporal123
+// Crea un administrador o restablece la contraseña de un administrador existente.
 //
 // Después de esto, entra a la app y da de alta a los demás usuarios
 // normalmente desde el panel de admin.
 
-require('dotenv').config();
+const path = require('node:path');
+require('dotenv').config({ path: path.resolve(__dirname, '..', '.env') });
 const bcrypt = require('bcryptjs');
 const conectarDB = require('../db');
 const Usuario = require('../models/Usuario');
+const { passwordValida, mensajePassword } = require('../utils/password');
 
 async function main() {
   const [matricula, nombre, password] = process.argv.slice(2);
@@ -15,21 +16,25 @@ async function main() {
     console.error('Uso: node scripts/crearAdmin.js <matricula> <nombre> <passwordTemporal>');
     process.exit(1);
   }
-  if (password.length < 6) {
-    console.error('La contraseña debe tener al menos 6 caracteres.');
+  if (!passwordValida(password)) {
+    console.error(mensajePassword);
+    process.exit(1);
+  }
+
+  const id = matricula.trim().toLowerCase();
+  if (!/^[a-z0-9]{3,20}$/.test(id)) {
+    console.error('La matrícula solo puede tener letras y números (3-20 caracteres).');
     process.exit(1);
   }
 
   await conectarDB();
   const passwordHash = await bcrypt.hash(password, 10);
 
-  await Usuario.findByIdAndUpdate(
-    matricula.toLowerCase(),
+  await Usuario.findOneAndUpdate(
+    { _id: id, rol: 'admin' },
     {
-      _id: matricula.toLowerCase(),
-      nombre, rol: 'admin', grupo: '',
-      passwordHash,
-      debeCambiarPassword: true
+      $setOnInsert: { nombre, grupo: '' },
+      $set: { passwordHash, debeCambiarPassword: true }
     },
     { upsert: true }
   );
@@ -38,4 +43,9 @@ async function main() {
   process.exit(0);
 }
 
-main();
+main().catch(error => {
+  console.error(error.code === 11000
+    ? 'La matrícula ya tiene una cuenta con otro rol.'
+    : 'No se pudo crear o restablecer la cuenta de administrador.');
+  process.exit(1);
+});

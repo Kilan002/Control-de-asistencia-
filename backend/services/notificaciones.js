@@ -1,4 +1,5 @@
-const admin = require('firebase-admin');
+const { cert, getApps, initializeApp } = require('firebase-admin/app');
+const { getMessaging } = require('firebase-admin/messaging');
 const Dispositivo = require('../models/Dispositivo');
 const Usuario = require('../models/Usuario');
 
@@ -11,9 +12,8 @@ function obtenerFirebase() {
 
   try {
     const credenciales = JSON.parse(raw);
-    firebaseApp = admin.apps.length
-      ? admin.app()
-      : admin.initializeApp({ credential: admin.credential.cert(credenciales) });
+    firebaseApp = getApps().find(app => app.name === '[DEFAULT]') ||
+      initializeApp({ credential: cert(credenciales) });
     return firebaseApp;
   } catch (error) {
     console.error('FIREBASE_SERVICE_ACCOUNT_JSON no es válido:', error.message);
@@ -22,7 +22,8 @@ function obtenerFirebase() {
 }
 
 async function notificarFalta({ registroId, profesor, materia, grupo }) {
-  if (!obtenerFirebase()) {
+  const app = obtenerFirebase();
+  if (!app) {
     console.warn('Notificación omitida: Firebase no está configurado en Render.');
     return;
   }
@@ -41,7 +42,7 @@ async function notificarFalta({ registroId, profesor, materia, grupo }) {
 
   for (let inicio = 0; inicio < tokens.length; inicio += 500) {
     const lote = tokens.slice(inicio, inicio + 500);
-    const respuesta = await admin.messaging().sendEachForMulticast({
+    const respuesta = await getMessaging(app).sendEachForMulticast({
       tokens: lote,
       notification: {
         title: `Falta registrada · ${grupo}`,

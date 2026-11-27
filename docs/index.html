@@ -52,7 +52,7 @@
 
         <label for="password" class="req">Contraseña</label>
         <input type="password" id="password" placeholder="••••••••">
-        <p class="hint">Si es tu primer ingreso, esta contraseña quedará guardada para la próxima vez (mínimo 6 caracteres).</p>
+        <p class="hint">Si es tu primer ingreso, usa la contraseña temporal que te dio el administrador.</p>
 
         <div class="banner banner-error" id="loginError">Matrícula o contraseña incorrecta.</div>
 
@@ -257,7 +257,7 @@
           <option value="admin_lectura">Administrador (solo lectura)</option>
         </select>
         <label for="nuPassword" class="req">Contraseña temporal</label>
-        <input type="text" id="nuPassword" placeholder="mínimo 6 caracteres">
+        <input type="password" id="nuPassword" placeholder="mínimo 6 caracteres">
         <p class="hint">Entrégasela a la persona. La app le va a pedir que la cambie la primera vez que entre.</p>
         <div class="banner banner-error" id="usuarioError">Falta la matrícula o el nombre.</div>
         <div class="banner banner-success" id="usuarioSuccess">Usuario agregado.</div>

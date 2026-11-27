@@ -3,6 +3,7 @@ const bcrypt = require('bcryptjs');
 const Usuario = require('../models/Usuario');
 const { requiereSesion, requiereRol } = require('../middleware/auth');
 const { GRUPO_VALIDO } = require('../utils/grupos');
+const { passwordValida, mensajePassword } = require('../utils/password');
 
 const router = express.Router();
 
@@ -12,8 +13,8 @@ const MATRICULA_VALIDA = /^[a-z0-9]{3,20}$/;
 
 router.use(requiereSesion);
 
-// GET /usuarios  — cualquier sesión válida puede listar (igual que antes)
-router.get('/', async (req, res) => {
+// GET /usuarios — directorio del panel administrativo
+router.get('/', requiereRol('admin', 'admin_lectura'), async (req, res) => {
   const usuarios = await Usuario.find({}, { passwordHash: 0 }).sort({ creadoEn: -1 });
   res.json(usuarios);
 });
@@ -38,8 +39,8 @@ router.post('/', requiereRol('admin'), async (req, res) => {
   if (rol === 'alumno' && !GRUPO_VALIDO.test(grupo)) {
     return res.status(400).json({ error: 'El grupo debe usar una nomenclatura autorizada y dos dígitos válidos.' });
   }
-  if (passwordTemp.length < 6) {
-    return res.status(400).json({ error: 'La contraseña temporal debe tener al menos 6 caracteres.' });
+  if (!passwordValida(passwordTemp)) {
+    return res.status(400).json({ error: mensajePassword });
   }
 
   const yaExiste = await Usuario.findById(matricula);

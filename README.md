@@ -21,7 +21,7 @@ backend/    → API en Node + Express, se sube a Render (u otro hosting con Node
 
 1. Crea una cuenta gratis en [mongodb.com/atlas](https://www.mongodb.com/atlas) y un cluster **M0 (gratis)**.
 2. En **Database Access**, crea un usuario de base de datos con contraseña.
-3. En **Network Access**, agrega `0.0.0.0/0` (permite conexión desde cualquier IP — Render usa IPs dinámicas).
+3. En **Network Access**, permite solo los rangos de salida del servicio que ejecuta el backend y las IP administrativas que necesiten acceso.
 4. En **Database → Connect → Drivers**, copia la cadena de conexión (empieza con `mongodb+srv://...`).
 
 ## 2. Backend (Render)
@@ -31,10 +31,11 @@ backend/    → API en Node + Express, se sube a Render (u otro hosting con Node
 3. Configura:
    - **Build Command:** `npm install`
    - **Start Command:** `npm start`
-4. En **Environment**, agrega estas variables (mismos nombres que `.env.example`):
+4. En **Environment**, agrega estas variables:
    - `MONGODB_URI` → la cadena de conexión de Atlas (agrégale el usuario/contraseña que creaste)
    - `JWT_SECRET` → genera una con: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`
    - `FRONTEND_ORIGIN` → la URL de tu GitHub Pages, ej. `https://tuusuario.github.io`
+   - `TRUST_SINGLE_PROXY=true` → úsala solo si verificaste que todas las peticiones llegan por un único proxy de confianza que escribe la IP del cliente en `X-Forwarded-For`. De lo contrario, el límite por origen utiliza la IP de la conexión directa.
 5. Despliega. Cuando termine, copia la URL que te da Render (ej. `https://bitacora-backend.onrender.com`).
 
 ### Crear el primer administrador
@@ -44,11 +45,10 @@ Con el repo del backend clonado en tu máquina y tu `.env` local apuntando al mi
 ```bash
 cd backend
 npm install
-cp .env.example .env   # y llena tus valores reales
-node scripts/crearAdmin.js tuMatricula "Tu Nombre" contraseñaTemporal123
+node scripts/crearAdmin.js tuMatricula "Tu Nombre" "TU_CONTRASEÑA_TEMPORAL"
 ```
 
-Ese usuario podrá entrar y dar de alta a los demás desde el panel de admin — ya no necesitas volver a correr este script.
+Usa una contraseña temporal de al menos 6 caracteres y hasta 72 bytes en UTF-8. Una matrícula nueva crea un administrador. Una matrícula de administrador existente conserva la cuenta y recibe una nueva contraseña temporal al ejecutar este comando.
 
 ## 3. Frontend (GitHub Pages)
 

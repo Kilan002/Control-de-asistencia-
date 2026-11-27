@@ -11,6 +11,10 @@ const catalogoRoutes = require('./routes/catalogos');
 const notificacionRoutes = require('./routes/notificaciones');
 
 const app = express();
+// Actívalo solo cuando el servicio reciba todas las peticiones por un proxy de confianza.
+if (process.env.TRUST_SINGLE_PROXY === 'true') {
+  app.set('trust proxy', 1);
+}
 
 // Límite alto porque las fotos de evidencia viajan como base64 dentro del JSON.
 app.use(express.json({ limit: '5mb' }));

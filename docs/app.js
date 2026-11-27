@@ -303,8 +303,8 @@ async function handleCambiarPassword() {
   const errorEl = document.getElementById('cpError');
   errorEl.classList.remove('show');
 
-  if (nueva.length < 6) {
-    errorEl.textContent = 'La contraseña debe tener al menos 6 caracteres.';
+  if (nueva.length < 6 || new TextEncoder().encode(nueva).length > 72) {
+    errorEl.textContent = 'La contraseña debe tener al menos 6 caracteres y ocupar como máximo 72 bytes en UTF-8.';
     errorEl.classList.add('show');
     return;
   }
@@ -315,7 +315,8 @@ async function handleCambiarPassword() {
   }
 
   try {
-    await apiFetch('/auth/password', { method: 'PUT', body: JSON.stringify({ nueva }) });
+    const data = await apiFetch('/auth/password', { method: 'PUT', body: JSON.stringify({ nueva }) });
+    if (data.token) session.token = data.token;
     session.debeCambiarPassword = false;
     guardarSesionLocal();
     document.getElementById('cpNueva').value = '';
