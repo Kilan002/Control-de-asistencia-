@@ -109,9 +109,14 @@ function filtrarLista(inputId, contenedorId, vacioId) {
   const filas = [...contenedor.querySelectorAll('.list-row')];
   let visibles = 0;
   for (const fila of filas) {
-    const coincide = !consulta || textoComparable(fila.textContent).includes(consulta);
+    const coincide = !consulta || textoComparable(fila.dataset.busqueda ?? fila.textContent).includes(consulta);
     fila.style.display = coincide ? '' : 'none';
     if (coincide) visibles++;
+  }
+  for (const grupo of contenedor.querySelectorAll('.assignment-group')) {
+    const coincide = Array.from(grupo.querySelectorAll('.assignment-row')).some(fila => fila.style.display !== 'none');
+    grupo.hidden = !coincide;
+    if (consulta && coincide) grupo.open = true;
   }
   vacio.style.display = consulta && filas.length > 0 && visibles === 0 ? 'block' : 'none';
 }
@@ -531,23 +536,43 @@ async function guardarImportacionPdf() {
 
 async function renderAsignacionesImportadas() {
   const cont = document.getElementById('listaAsignaciones');
-  cont.innerHTML = '<p class="hint">Cargando...</p>';
   try {
-    const registros = await apiFetch('/catalogos/asignaciones');
+    const asignaciones = await apiFetch('/catalogos/asignaciones?agrupar=grupo');
+    let grupos = asignaciones;
+    // Render y GitHub Pages pueden desplegarse en momentos distintos.
+    if (asignaciones.length && !Array.isArray(asignaciones[0].materias)) {
+      const porGrupo = new Map();
+      for (const registro of asignaciones) {
+        if (!porGrupo.has(registro.grupo)) porGrupo.set(registro.grupo, []);
+        porGrupo.get(registro.grupo).push(registro);
+      }
+      grupos = Array.from(porGrupo, ([grupo, materias]) => ({ grupo, materias }));
+    }
+    const abiertos = new Set(Array.from(cont.querySelectorAll('.assignment-group[open]'), grupo => grupo.dataset.grupo));
+    const registros = grupos.flatMap(grupo => grupo.materias);
     asignacionesAdminCache = registros;
-    if (!registros.length) { cont.innerHTML = '<p class="hint">Todavía no hay registros importados.</p>'; return; }
-    cont.innerHTML = registros.map((r, i) => `<div class="list-row assignment-row">
-      <div class="catalogo-item-main"><strong>${escapeHtml(r.grupo)}</strong> · ${escapeHtml(r.materia)}
+    const porId = new Map(registros.map(registro => [registro._id, registro]));
+    cont.innerHTML = grupos.map(({ grupo, materias }) => `<details class="assignment-group" data-grupo="${escapeHtml(grupo)}"${abiertos.has(grupo) ? ' open' : ''}>
+      <summary>Grupo ${escapeHtml(grupo)}</summary>
+      <ul class="assignment-materias">
+      ${materias.map(r => `<li class="list-row assignment-row" data-busqueda="${escapeHtml(`${grupo} ${r.materia} ${r.profesor}`)}">
+      <div class="catalogo-item-main"><strong>${escapeHtml(r.materia)}</strong>
         <div class="meta">${escapeHtml(r.profesor)}</div></div>
       ${session.rol === 'admin' ? `<div class="catalogo-actions">
-        <button type="button" class="btn-ghost editar-asignacion" data-index="${i}">Editar</button>
-        <button type="button" class="btn-danger eliminar-asignacion" data-index="${i}">Eliminar</button>
+        <button type="button" class="btn-ghost editar-asignacion" data-id="${escapeHtml(r._id)}">Editar</button>
+        <button type="button" class="btn-danger eliminar-asignacion" data-id="${escapeHtml(r._id)}">Eliminar</button>
       </div>` : ''}
-    </div>`).join('');
-    cont.querySelectorAll('.editar-asignacion').forEach(boton => boton.addEventListener('click', () => editarAsignacion(registros[Number(boton.dataset.index)])));
-    cont.querySelectorAll('.eliminar-asignacion').forEach(boton => boton.addEventListener('click', () => eliminarAsignacion(registros[Number(boton.dataset.index)])));
+    </li>`).join('')}
+      </ul>
+    </details>`).join('') || '<p class="hint">Todavía no hay asignaciones registradas.</p>';
+    cont.querySelectorAll('.editar-asignacion').forEach(boton => boton.addEventListener('click', () => editarAsignacion(porId.get(boton.dataset.id))));
+    cont.querySelectorAll('.eliminar-asignacion').forEach(boton => boton.addEventListener('click', () => eliminarAsignacion(porId.get(boton.dataset.id))));
     filtrarLista('buscarAsignaciones', 'listaAsignaciones', 'sinAsignaciones');
-  } catch (err) { cont.innerHTML = '<p class="hint">' + escapeHtml(err.message) + '</p>'; }
+  } catch (err) {
+    asignacionesAdminCache = [];
+    cont.innerHTML = '<p class="hint">' + escapeHtml(err.message) + '</p>';
+    filtrarLista('buscarAsignaciones', 'listaAsignaciones', 'sinAsignaciones');
+  }
 }
 
 async function eliminarAsignacion(registro) {

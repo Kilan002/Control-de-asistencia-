@@ -174,7 +174,15 @@ router.post('/importar-pdf', requiereRol('admin'), uploadPdf.single('archivo'), 
 });
 
 router.get('/asignaciones', requiereRol('admin', 'admin_lectura'), async (req, res) => {
-  res.json(await Asignacion.find({}).sort({ grupo: 1, materia: 1 }));
+  const registros = await Asignacion.find({}).sort({ grupo: 1, materia: 1 }).lean();
+  if (req.query.agrupar !== 'grupo') return res.json(registros);
+
+  const grupos = new Map();
+  for (const registro of registros) {
+    if (!grupos.has(registro.grupo)) grupos.set(registro.grupo, []);
+    grupos.get(registro.grupo).push(registro);
+  }
+  res.json(Array.from(grupos, ([grupo, materias]) => ({ grupo, materias })));
 });
 
 router.post('/asignaciones', requiereRol('admin'), async (req, res) => {
