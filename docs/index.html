@@ -197,7 +197,8 @@
         </p>
         <div id="catalogoControles">
           <label for="catalogoGrupo" class="req">Grupo</label>
-          <input type="text" id="catalogoGrupo" maxlength="10" placeholder="SMW11" oninput="detectarMateriaSimilarManual()">
+          <input type="text" id="catalogoGrupo" list="catalogoGruposRegistrados" maxlength="10" placeholder="Selecciona o escribe un grupo" autocomplete="off" oninput="detectarMateriaSimilarManual()">
+          <datalist id="catalogoGruposRegistrados"></datalist>
           <label for="catalogoMateria" class="req">Materia</label>
           <input type="text" id="catalogoMateria" maxlength="100" placeholder="Nombre de la materia" oninput="detectarMateriaSimilarManual()">
           <label for="catalogoProfesor" class="req">Profesor</label>
@@ -402,6 +403,6 @@
   </div>
 </div>
 
-<script src="./app.js?v=15"></script>
+<script src="./app.js?v=16"></script>
 </body>
 </html>

@@ -536,6 +536,7 @@ async function guardarImportacionPdf() {
 
 async function renderAsignacionesImportadas() {
   const cont = document.getElementById('listaAsignaciones');
+  const sugerencias = document.getElementById('catalogoGruposRegistrados');
   try {
     const asignaciones = await apiFetch('/catalogos/asignaciones?agrupar=grupo');
     let grupos = asignaciones;
@@ -551,6 +552,7 @@ async function renderAsignacionesImportadas() {
     const abiertos = new Set(Array.from(cont.querySelectorAll('.assignment-group[open]'), grupo => grupo.dataset.grupo));
     const registros = grupos.flatMap(grupo => grupo.materias);
     asignacionesAdminCache = registros;
+    sugerencias.innerHTML = grupos.map(({ grupo }) => `<option value="${escapeHtml(grupo)}"></option>`).join('');
     const porId = new Map(registros.map(registro => [registro._id, registro]));
     cont.innerHTML = grupos.map(({ grupo, materias }) => `<details class="assignment-group" data-grupo="${escapeHtml(grupo)}"${abiertos.has(grupo) ? ' open' : ''}>
       <summary>Grupo ${escapeHtml(grupo)}</summary>
@@ -570,6 +572,7 @@ async function renderAsignacionesImportadas() {
     filtrarLista('buscarAsignaciones', 'listaAsignaciones', 'sinAsignaciones');
   } catch (err) {
     asignacionesAdminCache = [];
+    sugerencias.replaceChildren();
     cont.innerHTML = '<p class="hint">' + escapeHtml(err.message) + '</p>';
     filtrarLista('buscarAsignaciones', 'listaAsignaciones', 'sinAsignaciones');
   }
