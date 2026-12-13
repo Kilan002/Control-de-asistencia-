@@ -1,0 +1,17 @@
+{
+  "name": "control-docente-windows",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aplicación de escritorio para Windows de Control Docente",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "smoke": "electron . --smoke",
+    "build:win": "electron-packager . \"Control Docente\" --platform=win32 --arch=x64 --out=dist --overwrite --app-version=1.0.0 --icon=icono.ico",
+    "build:win:mac": "node build-win.js"
+  },
+  "devDependencies": {
+    "@electron/packager": "^18.4.0",
+    "electron": "^39.2.0"
+  }
+}
