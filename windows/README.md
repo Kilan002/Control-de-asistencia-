@@ -25,7 +25,21 @@ npm start
 Se abre la ventana de la aplicación. Esto sirve para probar en Mac o Windows antes
 de generar el instalable.
 
-## Generar el programa para Windows
+## Opción A: generar el instalador (Setup.exe) — recomendado
+
+```bash
+cd windows
+npm install
+npm run dist:win
+```
+
+Queda el archivo **`windows/dist-installer/Control Docente Setup 1.0.0.exe`**. Es un
+instalador clásico de Windows (NSIS): al ejecutarlo deja elegir la carpeta, crea el
+acceso directo en el escritorio y en el menú de inicio, y aparece en "Agregar o
+quitar programas" para desinstalarlo. Se puede generar tanto desde Mac como desde
+Windows.
+
+## Opción B: versión portátil (carpeta con el .exe)
 
 ```bash
 cd windows
@@ -34,14 +48,9 @@ npm run build:win
 ```
 
 Queda una carpeta en `windows/dist/Control Docente-win32-x64/`. Dentro está
-**`Control Docente.exe`**. Para entregarla, comprime esa carpeta completa en un ZIP
-y pásala; en la PC con Windows se descomprime y se abre el `.exe`. No necesita
-instalación.
-
-> Nota: generar el programa de Windows desde una Mac produce esta carpeta portátil.
-> Es la forma más sencilla y no requiere herramientas extra. Si más adelante se
-> quiere un instalador clásico (`Setup.exe`), se hace con `electron-builder` desde
-> una PC con Windows.
+**`Control Docente.exe`**. Para entregarla, se comprime esa carpeta completa en un ZIP;
+en la PC con Windows se descomprime y se abre el `.exe`. No necesita instalación, pero
+la carpeta debe viajar completa (el `.exe` solo no funciona).
 
 ## Cambiar la dirección de la aplicación
 

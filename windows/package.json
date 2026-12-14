@@ -4,14 +4,43 @@
   "private": true,
   "description": "Aplicación de escritorio para Windows de Control Docente",
   "main": "main.js",
+  "author": "UTCJ - Control Docente",
   "scripts": {
     "start": "electron .",
     "smoke": "electron . --smoke",
     "build:win": "electron-packager . \"Control Docente\" --platform=win32 --arch=x64 --out=dist --overwrite --app-version=1.0.0 --icon=icono.ico",
-    "build:win:mac": "node build-win.js"
+    "build:win:mac": "node build-win.js",
+    "dist:win": "electron-builder --win nsis --x64"
+  },
+  "build": {
+    "appId": "com.controldocente.app",
+    "productName": "Control Docente",
+    "directories": {
+      "output": "dist-installer"
+    },
+    "files": [
+      "main.js",
+      "icono.png",
+      "icono.ico",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "icono.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Control Docente",
+      "uninstallDisplayName": "Control Docente"
+    }
   },
   "devDependencies": {
     "@electron/packager": "^18.4.0",
-    "electron": "^39.2.0"
+    "electron": "^39.2.0",
+    "electron-builder": "^26.18.0"
   }
 }
